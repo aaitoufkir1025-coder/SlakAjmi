@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M242 – Virtualisation & Cloud Computing</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c12;
+    --surface: #111520;
+    --surface2: #181d2a;
+    --border: #252b3d;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --accent3: #06b6d4;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --heading: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0f1629 0%, #0a0c12 40%, #10061f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(79,142,247,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    color: var(--heading);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 6px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tab-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  .main { padding: 32px 40px; max-width: 1100px; margin: 0 auto; }
+
+  /* SECTION PANELS */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(79,142,247,0.3); }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(79,142,247,0.15); }
+  .icon-purple { background: rgba(124,58,237,0.15); }
+  .icon-cyan { background: rgba(6,182,212,0.15); }
+  .icon-green { background: rgba(16,185,129,0.15); }
+  .icon-orange { background: rgba(245,158,11,0.15); }
+
+  /* DEFINITION LIST */
+  .def-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  @media(max-width:700px){ .def-grid { grid-template-columns: 1fr; } }
+  .def-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .def-term {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .def-desc { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+  /* COMPARISON TABLE */
+  .cmp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .cmp-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmp-table th:first-child { border-radius: 8px 0 0 0; }
+  .cmp-table th:last-child { border-radius: 0 8px 0 0; }
+  .cmp-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .cmp-table td:first-child { color: var(--muted); font-weight: 500; font-size: 12px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.3); }
+  .badge-purple { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .badge-orange { background: rgba(245,158,11,0.15); color: var(--orange); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+  /* LIST STYLE */
+  .bullet-list { list-style: none; margin-top: 10px; }
+  .bullet-list li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #070a10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #a8c7fa;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code-block .kw { color: #bb86fc; }
+  .code-block .str { color: #81c995; }
+  .code-block .cm { color: #5c6773; font-style: italic; }
+
+  /* QUIZ */
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .quiz-q .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .quiz-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface2);
+    font-size: 13px;
+    color: var(--text);
+    user-select: none;
+  }
+  .quiz-option:hover { border-color: var(--accent); background: rgba(79,142,247,0.06); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(16,185,129,0.1); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); color: var(--red); }
+  .quiz-option.reveal-correct { border-color: var(--green); background: rgba(16,185,129,0.06); }
+  .q-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .quiz-feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+  .quiz-feedback.ko { background: rgba(239,68,68,0.08); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .quiz-score-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* OPENSTACK GRID */
+  .os-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .os-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .os-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .os-role {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .os-desc { font-size: 13px; color: var(--text); line-height: 1.4; }
+
+  /* FICHE REVISIONS */
+  .fiche-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .fiche-row:last-child { border-bottom: none; }
+  .fiche-key {
+    padding: 12px 16px;
+    background: var(--surface2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+  }
+  .fiche-val {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* SECTION TITLE */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--heading);
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    border-left: 3px solid var(--accent);
+    padding: 10px 16px;
+    background: rgba(79,142,247,0.05);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--text);
+    margin: 10px 0;
+    line-height: 1.6;
+  }
+  .highlight.warn {
+    border-color: var(--orange);
+    background: rgba(245,158,11,0.05);
+  }
+  .highlight.good {
+    border-color: var(--green);
+    background: rgba(16,185,129,0.05);
+  }
+
+  p { font-size: 14px; line-height: 1.7; color: var(--text); margin-bottom: 10px; }
+  strong { color: var(--heading); }
+  h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--heading); margin: 20px 0 10px; }
+  h4 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: var(--accent); margin: 16px 0 8px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:640px){ .two-col { grid-template-columns: 1fr; } }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+
+  /* SCROLL REVEAL */
+  .card { opacity: 0; transform: translateY(12px); transition: opacity 0.35s ease, transform 0.35s ease; }
+  .card.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">M242 · EST El Kelaa des Sraghna · F. Laassiri</div>
+  <h1>Virtualisation &amp; <span>Cloud Computing</span></h1>
+  <div class="hero-sub">Guide de révision complet · 125 slides condensées</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 30 questions répondues</div>
+</div>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('virt')">🖥️ Virtualisation</button>
+  <button class="tab-btn" onclick="showTab('cloud')">☁️ Cloud Computing</button>
+  <button class="tab-btn" onclick="showTab('modeles')">⚙️ Modèles XaaS</button>
+  <button class="tab-btn" onclick="showTab('openstack')">🔧 OpenStack</button>
+  <button class="tab-btn" onclick="showTab('aws')">🌍 AWS</button>
+  <button class="tab-btn" onclick="showTab('comparaison')">⚖️ Comparaison</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🎯 Quiz</button>
+  <button class="tab-btn" onclick="showTab('fiches')">📋 Fiches Rapides</button>
+</div>
+
+<div class="main">
+
+<!-- ============== VIRTUALISATION ============== -->
+<div id="tab-virt" class="section-panel active">
+  <div class="section-header">
+    <div class="section-num">PARTIE 01</div>
+    <div class="section-title">La Virtualisation</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">💡</div>Définition</div>
+    <p>La virtualisation consiste à <strong>faire fonctionner plusieurs systèmes d'exploitation (OS) sur un seul ordinateur physique</strong>, comme s'ils tournaient sur des machines distinctes.</p>
+    <div class="highlight">Une couche logicielle (hyperviseur) est ajoutée entre le matériel physique et les OS invités, permettant à chaque machine virtuelle de posséder ses propres applications et son propre OS.</div>
+    <div class="highlight warn">Architecture traditionnelle : 1 serveur = 1 application → utilisation moyenne de seulement <strong>15%</strong> des ressources !</div>
+    <div class="highlight good">Après virtualisation → <strong>30%+</strong> des ressources utilisées, 1 seul serveur physique suffit pour plusieurs services.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-purple">🎯</div>4 Objectifs Principaux</div>
+    <div class="def-grid">
+      <div class="def-item">
+        <div class="def-term">01 · Ressources</div>
+        <div class="def-desc">Utilisation accrue des ressources matérielles</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">02 · Coûts</div>
+        <div class="def-desc">Réduction des coûts de gestion et de ressources</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">03 · Flexibilité</div>
+        <div class="def-desc">Amélioration de la flexibilité commerciale</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">04 · Disponibilité</div>
+        <div class="def-desc">Réduction des temps d'arrêt</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-cyan">🖥️</div>Machine Virtuelle (VM) – Composition</div>
+    <div class="two-col">
+      <div>
+        <h4>Machine Physique</h4>
+        <ul class="bullet-list">
+          <li>Processeur (CPU)</li>
+          <li>Mémoire (RAM)</li>
+          <li>Carte réseau</li>
+          <li>Disque de stockage</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Machine Virtuelle</h4>
+        <ul class="bullet-list">
+          <li>CPU <em>virtuel</em></li>
+          <li>RAM <em>virtuelle</em></li>
+          <li>Carte réseau <em>virtuelle</em></li>
+          <li>Disque <em>virtuel</em></li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight">Les ressources virtuelles sont instanciées depuis le matériel physique. La gestion se fait via des <strong>hyperviseurs</strong> (ex : VMware, VirtualBox, KVM).</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-green">📖</div>Terminologie Clé</div>
+    <div class="def-grid">
+      <div class="def-item">
+        <div class="def-term">Machine Hôte</div>
+        <div class="def-desc">La machine physique qui héberge les VMs</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">Système Hôte</div>
+        <div class="def-desc">L'OS installé sur la machine hôte</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">Machine Invitée</div>
+        <div class="def-desc">La machine virtuelle déployée sur le serveur</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">Système Invité</div>
+        <div class="def-desc">L'OS installé dans la machine virtuelle</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-orange">📂</div>5 Types de Virtualisation</div>
+
+    <h4>1. Virtualisation des Serveurs</h4>
+    <p>Création d'un ensemble de serveurs virtuels dans un seul serveur physique. Chaque serveur virtuel fonctionne de manière <strong>autonome et isolée</strong>, avec son propre OS et ses propres applications.</p>
+
+    <h4>2. Virtualisation du Stockage</h4>
+    <p>Fournit une présentation <strong>logique (virtuelle)</strong> des périphériques de stockage. Une couche de virtualisation est insérée entre les périphériques physiques et les utilisateurs. Le stockage apparaît standardisé et local pour les utilisateurs, quel que soit le nombre ou le type de disques physiques.</p>
+
+    <h4>3. Virtualisation des Applications</h4>
+    <p>Encapsulation d'une application et de son environnement système dans un même package virtuel. L'application tourne dans un environnement <strong>isolé des autres applications</strong> et de l'OS sous-jacent. → Pas de conflits d'installation.</p>
+
+    <h4>4. Virtualisation des Postes de Travail (VDI)</h4>
+    <p>Création d'une infrastructure de postes de travail virtuels au sein d'un serveur physique. L'utilisateur peut accéder à son bureau depuis <strong>n'importe quel poste, n'importe où</strong>.</p>
+
+    <h4>5. Virtualisation des Réseaux</h4>
+    <p>Abstraction des ressources réseau matérielles sous forme logicielle. Permet de <strong>combiner des réseaux physiques</strong> en un réseau logique, ou de <strong>diviser un réseau physique</strong> en plusieurs réseaux virtuels indépendants.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">✅❌</div>Avantages & Inconvénients par Type</div>
+    <table class="cmp-table">
+      <tr><th>Type</th><th>Avantages principaux</th><th>Points d'attention</th></tr>
+      <tr><td>Serveurs</td><td>↑ utilisation matérielle, ↓ coûts, ↓ temps d'arrêt</td><td>Gestion de la surcharge CPU</td></tr>
+      <tr><td>Stockage</td><td>↑ utilisation stockage, ↓ investissement, ajout à chaud</td><td>Complexité de configuration</td></tr>
+      <tr><td>Applications</td><td>Pas d'installation, déploiement rapide, gestion simple</td><td>Compatibilité versions</td></tr>
+      <tr><td>Postes de travail</td><td>Accès distant, ↓ licences, maintenance centralisée</td><td>Connexion réseau indispensable</td></tr>
+      <tr><td>Réseaux</td><td>Indépendance matérielle, automatisation, agilité</td><td>Complexité initiale</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============== CLOUD COMPUTING ============== -->
+<div id="tab-cloud" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">PARTIE 02</div>
+    <div class="section-title">Cloud Computing</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">📜</div>Définition NIST (à retenir !)</div>
+    <div class="highlight">Le Cloud Computing est un <strong>accès via un réseau de télécommunications, à la demande et en libre-service, à des ressources informatiques partagées configurables</strong>. Il s'agit d'une délocalisation de l'infrastructure informatique.</div>
+    <p>Le NIST = National Institute of Standards and Technology (organisme américain du département du Commerce).</p>
+    <div class="tag-row">
+      <span class="badge badge-blue">À la demande</span>
+      <span class="badge badge-purple">En libre-service</span>
+      <span class="badge badge-green">Ressources partagées</span>
+      <span class="badge badge-orange">Via réseau</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-purple">🔑</div>3 Caractéristiques Clés du Cloud</div>
+    <ul class="bullet-list">
+      <li><strong>Mutualisation</strong> – Le fournisseur mutualise les ressources éclatées</li>
+      <li><strong>Accessibilité réseau</strong> – Ressources accessibles via Internet</li>
+      <li><strong>Élasticité</strong> – Ressources disponibles rapidement à la demande, de façon souple</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-cyan">📈</div>Évolution : Cloud v1.0 → v2.0 → v3.0</div>
+    <table class="cmp-table">
+      <tr><th>Aspect</th><th>Cloud v1.0</th><th>Cloud v2.0</th><th>Cloud v3.0</th></tr>
+      <tr><td>Focus</td><td>Infrastructure</td><td>Plateformes</td><td>IA / Omniprésence</td></tr>
+      <tr><td>Technologies</td><td>Virtualisation simple, IaaS</td><td>Conteneurs, PaaS, Serverless</td><td>Edge, AI/ML, Multi-cloud</td></tr>
+      <tr><td>Flexibilité</td><td>Faible</td><td>Moyenne</td><td>Très élevée</td></tr>
+      <tr><td>Latence</td><td>Haute</td><td>Moyenne</td><td>Faible</td></tr>
+      <tr><td>Provisionnement</td><td>Manuel</td><td>Semi-auto</td><td>Automatisé / IA</td></tr>
+      <tr><td>Exemples</td><td>Premiers AWS</td><td>Google App Engine, Lambda</td><td>Google Anthos, AWS Outposts</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-green">☁️</div>4 Modèles de Déploiement</div>
+    <div class="def-grid">
+      <div class="def-item">
+        <div class="def-term">Cloud Public</div>
+        <div class="def-desc">Accessible à tous. Exemples : AWS, Azure, Google Cloud</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">Cloud Privé</div>
+        <div class="def-desc">Dédié à une entreprise. Exemple : OpenStack</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">Cloud Hybride</div>
+        <div class="def-desc">Combinaison Cloud Public + Cloud Privé</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">Cloud Communautaire</div>
+        <div class="def-desc">Partagé entre un groupe d'organisations aux besoins communs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-orange">⚠️</div>Inconvénients du Cloud</div>
+    <ul class="bullet-list">
+      <li><strong>Dépendance à Internet</strong> – Connexion constante et rapide indispensable</li>
+      <li><strong>Risques de sécurité</strong> – Données hébergées chez un tiers</li>
+      <li><strong>Coûts cachés</strong> – Facturation à l'usage peut surprendre</li>
+      <li><strong>Contraintes réglementaires</strong> – Lois nationales sur l'hébergement des données</li>
+      <li><strong>Dépendance au fournisseur</strong> – Difficile de changer (vendor lock-in)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">🏢</div>Cas Réels d'Entreprises Cloud</div>
+    <table class="cmp-table">
+      <tr><th>Entreprise</th><th>Plateforme</th><th>Résultat</th></tr>
+      <tr><td>Netflix</td><td>AWS</td><td>Succès mondial, présence dans +190 pays, 193M abonnés</td></tr>
+      <tr><td>New York Times</td><td>GCP</td><td>Migration infrastructure complète</td></tr>
+      <tr><td>Airbnb</td><td>AWS</td><td>Migration totale après problème fournisseur initial</td></tr>
+      <tr><td>General Electric</td><td>AWS</td><td>Leader industriel mondial, 180 pays</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-purple">🏆</div>Principaux Fournisseurs Cloud</div>
+    <div class="tag-row">
+      <span class="badge badge-orange">AWS (Amazon)</span>
+      <span class="badge badge-blue">Azure (Microsoft)</span>
+      <span class="badge badge-green">Google Cloud</span>
+      <span class="badge badge-purple">IBM Cloud</span>
+      <span class="badge badge-blue">Oracle Cloud</span>
+      <span class="badge badge-orange">Alibaba Cloud</span>
+      <span class="badge badge-purple">Huawei Cloud</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============== MODELES XAAS ============== -->
+<div id="tab-modeles" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">PARTIE 03</div>
+    <div class="section-title">Modèles de Service XaaS</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">❓</div>XaaS — Tout en tant que Service</div>
+    <p><strong>XaaS</strong> (Everything as a Service) désigne l'ensemble des modèles Cloud «en tant que service». Le X = "everything" / "anything".</p>
+    <p>Les 3 modèles officiels NIST : <strong>IaaS, PaaS, SaaS</strong>. D'autres existent : DBaaS, NaaS, FaaS, SECaaS, DRaaS…</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-orange">🏗️</div>IaaS — Infrastructure as a Service</div>
+    <div class="highlight">Le fournisseur fournit : virtualisation, stockage, réseaux, serveurs. <br><strong>L'utilisateur gère</strong> : OS, données, applications, middleware, environnements d'exécution.</div>
+    <div class="two-col">
+      <div>
+        <h4>✅ Avantages</h4>
+        <ul class="bullet-list">
+          <li>Budget maîtrisé (facturation à l'usage)</li>
+          <li>Grande agilité – ressources ajustables</li>
+          <li>Meilleure sécurité (investissement fournisseur)</li>
+          <li>Libère le personnel IT</li>
+          <li>Mise à l'échelle facile</li>
+        </ul>
+      </div>
+      <div>
+        <h4>❌ Inconvénients</h4>
+        <ul class="bullet-list">
+          <li>Modifications de processus internes</li>
+          <li>Risques de sécurité (responsabilité partagée)</li>
+          <li>Internet indispensable</li>
+          <li>Dépendance fournisseur</li>
+          <li>Contraintes réglementaires</li>
+        </ul>
+      </div>
+    </div>
+    <h4>Exemples</h4>
+    <table class="cmp-table">
+      <tr><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr>
+      <tr><td>EC2 (Elastic Compute Cloud)</td><td>Compute Engine</td><td>Virtual Machine</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-purple">🛠️</div>PaaS — Platform as a Service</div>
+    <div class="highlight">Semblable à IaaS, mais le fournisseur fournit <strong>aussi l'OS et les environnements d'exécution</strong>. L'utilisateur gère uniquement le déploiement et la configuration des applications.</div>
+    <p>S'adresse principalement aux <strong>développeurs</strong>. Pas besoin d'installer des plateformes en local.</p>
+    <div class="two-col">
+      <div>
+        <h4>✅ Avantages</h4>
+        <ul class="bullet-list">
+          <li>Rentable (pas d'achat matériel)</li>
+          <li>Solutions personnalisées</li>
+          <li>Speed to Market (déploiement rapide)</li>
+          <li>Sécurité renforcée</li>
+          <li>Flexible (scalable à la demande)</li>
+        </ul>
+      </div>
+      <div>
+        <h4>❌ Inconvénients</h4>
+        <ul class="bullet-list">
+          <li>Dépendance fournisseur</li>
+          <li>Sécurité des données limitée</li>
+          <li>Problèmes de compatibilité</li>
+          <li>Modifications de processus</li>
+          <li>Vendor lock-in</li>
+        </ul>
+      </div>
+    </div>
+    <h4>Exemples</h4>
+    <table class="cmp-table">
+      <tr><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr>
+      <tr><td>AWS Elastic Beanstalk</td><td>Google App Engine</td><td>Azure App Service / Function App</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-cyan">📦</div>SaaS — Software as a Service</div>
+    <div class="highlight">Service basé sur le cloud où l'on accède à une application <strong>via un navigateur</strong>, sans télécharger ou installer de logiciel.</div>
+    <p>C'est le modèle le plus utilisé par le grand public.</p>
+    <h4>Exemples populaires</h4>
+    <div class="tag-row">
+      <span class="badge badge-blue">Gmail</span>
+      <span class="badge badge-blue">Google Drive</span>
+      <span class="badge badge-blue">Microsoft 365</span>
+      <span class="badge badge-green">Dropbox</span>
+      <span class="badge badge-orange">Salesforce</span>
+    </div>
+    <h4>✅ Avantages</h4>
+    <ul class="bullet-list">
+      <li>Sauvegarde 100% garantie</li>
+      <li>Aucun setup local requis</li>
+      <li>Mises à jour automatiques</li>
+      <li>Données hébergées dans le cloud</li>
+      <li>Pas de problèmes d'administration</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-green">🔄</div>Autres Modèles XaaS</div>
+    <div class="def-grid">
+      <div class="def-item">
+        <div class="def-term">DaaS</div>
+        <div class="def-desc">Data as a Service – données accessibles à la demande (Big Data)</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">FaaS</div>
+        <div class="def-desc">Function as a Service – fonctions sans gérer l'infra (ex : AWS Lambda)</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">DBaaS</div>
+        <div class="def-desc">Base de données en tant que service</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">NaaS</div>
+        <div class="def-desc">Network as a Service – réseau à la demande</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">DRaaS</div>
+        <div class="def-desc">Disaster Recovery as a Service – reprise après sinistre</div>
+      </div>
+      <div class="def-item">
+        <div class="def-term">SECaaS</div>
+        <div class="def-desc">Security as a Service – sécurité déportée</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">🗂️</div>Résumé des Responsabilités</div>
+    <table class="cmp-table">
+      <tr><th>Couche</th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr>
+      <tr><td>Applications</td><td>Vous</td><td>Vous</td><td>Fournisseur</td></tr>
+      <tr><td>Données</td><td>Vous</td><td>Vous</td><td>Fournisseur</td></tr>
+      <tr><td>Runtime / Middleware</td><td>Vous</td><td>Fournisseur</td><td>Fournisseur</td></tr>
+      <tr><td>OS</td><td>Vous</td><td>Fournisseur</td><td>Fournisseur</td></tr>
+      <tr><td>Virtualisation</td><td>Fournisseur</td><td>Fournisseur</td><td>Fournisseur</td></tr>
+      <tr><td>Matériel (réseau, stockage, serveurs)</td><td>Fournisseur</td><td>Fournisseur</td><td>Fournisseur</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============== OPENSTACK ============== -->
+<div id="tab-openstack" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">PARTIE 04</div>
+    <div class="section-title">OpenStack</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">❓</div>Qu'est-ce qu'OpenStack ?</div>
+    <div class="highlight">OpenStack est une plateforme <strong>open-source</strong> pour créer un <strong>cloud privé</strong>. C'est l'équivalent libre d'AWS ou Azure, mais installé dans un datacenter local.</div>
+    <div class="tag-row">
+      <span class="badge badge-green">Open-source</span>
+      <span class="badge badge-blue">Cloud Privé</span>
+      <span class="badge badge-purple">Personnalisable</span>
+      <span class="badge badge-orange">Contrôle total</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-purple">🧩</div>7 Modules Principaux d'OpenStack</div>
+    <div class="os-grid">
+      <div class="os-card">
+        <div class="os-name">Nova</div>
+        <div class="os-role">Compute</div>
+        <div class="os-desc">Créer, gérer et exécuter les machines virtuelles (VM). Gère CPU + RAM + VM.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Cinder</div>
+        <div class="os-role">Block Storage</div>
+        <div class="os-desc">Stockage bloc persistant : disques virtuels, snapshots, clones pour les VMs.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Swift</div>
+        <div class="os-role">Object Storage</div>
+        <div class="os-desc">Stockage de fichiers distribué, scalable. Utilisé pour images, vidéos, sauvegardes, Big Data.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Neutron</div>
+        <div class="os-role">Networking</div>
+        <div class="os-desc">Réseaux virtuels, routeurs, VLAN, VXLAN. Réseaux privés et publics pour les VMs.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Glance</div>
+        <div class="os-role">Image Service</div>
+        <div class="os-desc">Stocker, partager et gérer les images des VMs (Ubuntu, Windows, images perso…).</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Keystone</div>
+        <div class="os-role">Identity</div>
+        <div class="os-desc">Authentification et autorisation. Gère utilisateurs, rôles, projets, permissions.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Horizon</div>
+        <div class="os-role">Dashboard Web</div>
+        <div class="os-desc">Interface graphique web (GUI) pour gérer le cloud sans ligne de commande.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-cyan">🔗</div>Architecture OpenStack</div>
+    <div class="code-block">Utilisateur → Horizon (Web UI)
+       ↓
+    Keystone (Authentification)
+       ↓
+    Nova (VMs) ←→ Neutron (Réseau)
+       ↓
+    Cinder (Stockage bloc) / Swift (Stockage objet)
+       ↓
+    Glance (Images VM)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-green">📦</div>Méthodes d'Installation</div>
+    <table class="cmp-table">
+      <tr><th>Méthode</th><th>Difficulté</th><th>Usage</th></tr>
+      <tr><td>DevStack</td><td>⭐ Facile</td><td>Tests, TP</td></tr>
+      <tr><td>PackStack</td><td>⭐⭐ Moyen</td><td>Lab</td></tr>
+      <tr><td>OpenStack-Ansible</td><td>⭐⭐⭐ Avancé</td><td>Production</td></tr>
+      <tr><td>Installation manuelle (officielle)</td><td>⭐⭐⭐⭐ Très avancé</td><td>Recherche</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-orange">⚙️</div>Installation DevStack – Étapes</div>
+    <h4>Pré-requis : Ubuntu 20.04/22.04, 8GB RAM min, CPU avec virtualisation, Internet</h4>
+    <div class="code-block"><span class="cm"># Étape 1 : Mise à jour Ubuntu</span>
+sudo apt update && sudo apt upgrade -y
+
+<span class="cm"># Étape 2 : Installer Git</span>
+sudo apt install git -y
+
+<span class="cm"># Étape 3 : Télécharger DevStack</span>
+git clone https://opendev.org/openstack/devstack
+cd devstack
+
+<span class="cm"># Étape 4 : Créer fichier de config</span>
+nano local.conf
+<span class="cm"># Ajouter :</span>
+[[local|localrc]]
+ADMIN_PASSWORD=admin
+DATABASE_PASSWORD=admin
+RABBIT_PASSWORD=admin
+SERVICE_PASSWORD=admin
+HOST_IP=127.0.0.1
+
+<span class="cm"># Étape 5 : Lancer l'installation (30-60 min)</span>
+./stack.sh</div>
+    <div class="highlight good">Accès au dashboard après installation : http://IP_VM/dashboard (User: admin / Password: admin)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">💻</div>Commandes CLI OpenStack Essentielles</div>
+    <div class="code-block"><span class="cm"># Lister les VMs</span>
+openstack server list
+
+<span class="cm"># Créer un réseau</span>
+openstack network create net1
+openstack subnet create --network net1 --subnet-range 192.168.1.0/24 subnet1
+
+<span class="cm"># Ajouter une image</span>
+openstack image create "Ubuntu" --file ubuntu.qcow2 --disk-format qcow2 --container-format bare --public
+
+<span class="cm"># Créer un volume de stockage</span>
+openstack volume create --size 10 vol1
+
+<span class="cm"># Lister les utilisateurs</span>
+openstack user list
+
+<span class="cm"># Créer une clé SSH</span>
+openstack keypair create mykey > mykey.pem
+chmod 600 mykey.pem
+
+<span class="cm"># Lancer une VM</span>
+openstack server create \
+  --image Ubuntu \
+  --flavor m1.small \
+  --network net1 \
+  --key-name mykey vm1</div>
+  </div>
+</div>
+
+<!-- ============== AWS ============== -->
+<div id="tab-aws" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">PARTIE 05</div>
+    <div class="section-title">AWS – Amazon Web Services</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-orange">🌍</div>Présentation AWS</div>
+    <div class="highlight">AWS est le <strong>plus grand fournisseur de cloud public mondial</strong> (Amazon). Il permet d'utiliser serveurs, stockage, bases de données, IA, Big Data, sécurité via Internet en <strong>pay-as-you-go</strong>.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">🧩</div>Services AWS Principaux</div>
+    <div class="os-grid">
+      <div class="os-card">
+        <div class="os-name">EC2</div>
+        <div class="os-role">Elastic Compute Cloud</div>
+        <div class="os-desc">Machines virtuelles dans le cloud. PC/serveur virtuel à distance.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">S3</div>
+        <div class="os-role">Simple Storage Service</div>
+        <div class="os-desc">Stockage fichiers, images, vidéos, sauvegardes, Big Data. "Disque dur géant sur Internet."</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">RDS</div>
+        <div class="os-role">Relational Database Service</div>
+        <div class="os-desc">Bases de données relationnelles (MySQL, PostgreSQL, Oracle) sans installation manuelle.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">VPC</div>
+        <div class="os-role">Virtual Private Cloud</div>
+        <div class="os-desc">Réseau privé virtuel dans le cloud. Public subnet (avec Internet) + Private subnet (sans Internet).</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">ELB</div>
+        <div class="os-role">Elastic Load Balancer</div>
+        <div class="os-desc">Distribue le trafic réseau entre plusieurs serveurs EC2. Haute disponibilité.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">CloudWatch</div>
+        <div class="os-role">Monitoring</div>
+        <div class="os-desc">Surveillance et gestion des performances. Supervision du cloud.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">IAM</div>
+        <div class="os-role">Identity &amp; Access Management</div>
+        <div class="os-desc">Gestion des utilisateurs et permissions. Contrôle qui peut faire quoi sur les ressources.</div>
+      </div>
+      <div class="os-card">
+        <div class="os-name">Lambda</div>
+        <div class="os-role">Serverless / FaaS</div>
+        <div class="os-desc">Exécution de code sans gérer de serveur (Function as a Service).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-cyan">⚙️</div>Configuration AWS CLI</div>
+    <div class="code-block"><span class="cm"># 1. Obtenir les clés depuis Console AWS</span>
+<span class="cm"># Console → My Security Credentials → Create Access Key</span>
+
+<span class="cm"># 2. Configurer AWS CLI</span>
+aws configure
+<span class="cm"># Il demandera :</span>
+AWS Access Key ID [None]: &lt;votre_access_key_id&gt;
+AWS Secret Access Key [None]: &lt;votre_secret_access_key&gt;
+Default region name [None]: us-east-1
+Default output format [None]: json
+
+<span class="cm"># 3. Tester</span>
+aws s3 ls
+
+<span class="cm"># 4. SDK Python (optionnel)</span>
+pip install boto3</div>
+  </div>
+</div>
+
+<!-- ============== COMPARAISON ============== -->
+<div id="tab-comparaison" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">PARTIE 06</div>
+    <div class="section-title">Comparaison AWS vs OpenStack</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">⚖️</div>Correspondance des Services</div>
+    <table class="cmp-table">
+      <tr><th>AWS</th><th>OpenStack</th><th>Rôle</th></tr>
+      <tr><td>EC2</td><td>Nova</td><td>Machines virtuelles (Compute)</td></tr>
+      <tr><td>AMI (images)</td><td>Glance</td><td>Gestion des images VM</td></tr>
+      <tr><td>VPC</td><td>Neutron</td><td>Réseaux virtuels</td></tr>
+      <tr><td>EBS</td><td>Cinder</td><td>Stockage bloc</td></tr>
+      <tr><td>S3</td><td>Swift</td><td>Stockage objet</td></tr>
+      <tr><td>IAM</td><td>Keystone</td><td>Identité &amp; authentification</td></tr>
+      <tr><td>Console Web</td><td>Horizon</td><td>Interface graphique</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-purple">📊</div>AWS vs OpenStack – Critères Généraux</div>
+    <table class="cmp-table">
+      <tr><th>Critère</th><th>AWS (Cloud Public)</th><th>OpenStack (Cloud Privé)</th></tr>
+      <tr><td>Type</td><td>Cloud public</td><td>Cloud privé</td></tr>
+      <tr><td>Coût</td><td>Payant (à l'usage)</td><td>Gratuit (matériel coûte)</td></tr>
+      <tr><td>Installation</td><td>Facile (clé en main)</td><td>Complexe</td></tr>
+      <tr><td>Contrôle des données</td><td>Limité / moyen</td><td>Total</td></tr>
+      <tr><td>Gestion infra</td><td>Non nécessaire</td><td>Doit être maintenu en interne</td></tr>
+      <tr><td>Cible</td><td>Startups, entreprises SaaS</td><td>Entreprises avec besoins spécifiques</td></tr>
+      <tr><td>Investissement initial</td><td>Aucun (OPEX)</td><td>Nécessaire (CAPEX)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-green">🗺️</div>Virtualisation vs Cloud – Différence Clé</div>
+    <div class="two-col">
+      <div>
+        <h4>Virtualisation</h4>
+        <ul class="bullet-list">
+          <li>Technologie de base (hyperviseur)</li>
+          <li>Tourne sur un serveur local</li>
+          <li>Vous gérez tout</li>
+          <li>Exemple : VMware, VirtualBox</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Cloud Computing</h4>
+        <ul class="bullet-list">
+          <li>Service à la demande via Internet</li>
+          <li>Infrastructure distante</li>
+          <li>Fournisseur gère l'infrastructure</li>
+          <li>Exemple : AWS, Azure, OpenStack</li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight">Le cloud computing <strong>utilise la virtualisation</strong> comme technologie de base, mais va au-delà en ajoutant l'accessibilité réseau, la facturation à l'usage et l'élasticité automatique.</div>
+  </div>
+</div>
+
+<!-- ============== QUIZ ============== -->
+<div id="tab-quiz" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">ENTRAÎNEMENT</div>
+    <div class="section-title">Quiz d'Examen</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="quiz-score-bar">
+    <div class="score-num" id="scoreNum">0</div>
+    <div class="score-label">/ <span id="scoreTotal">30</span> bonnes réponses</div>
+  </div>
+
+  <div id="quizContainer"></div>
+</div>
+
+<!-- ============== FICHES RAPIDES ============== -->
+<div id="tab-fiches" class="section-panel">
+  <div class="section-header">
+    <div class="section-num">RÉVISION EXPRESS</div>
+    <div class="section-title">Fiches Rapides</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-blue">⚡</div>Définitions Essentielles à Mémoriser</div>
+    <div style="border-radius:10px; overflow:hidden; border:1px solid var(--border)">
+      <div class="fiche-row"><div class="fiche-key">Virtualisation</div><div class="fiche-val">Faire tourner plusieurs OS sur un seul ordinateur physique via un hyperviseur</div></div>
+      <div class="fiche-row"><div class="fiche-key">Cloud (NIST)</div><div class="fiche-val">Accès réseau à la demande et en libre-service à des ressources informatiques partagées configurables</div></div>
+      <div class="fiche-row"><div class="fiche-key">Hyperviseur</div><div class="fiche-val">Logiciel permettant de créer et gérer des machines virtuelles (VMware, VirtualBox, KVM)</div></div>
+      <div class="fiche-row"><div class="fiche-key">IaaS</div><div class="fiche-val">Fournisseur donne l'infra (VM, réseau, stockage). Vous gérez OS + applications. Ex: EC2, Compute Engine</div></div>
+      <div class="fiche-row"><div class="fiche-key">PaaS</div><div class="fiche-val">Fournisseur donne infra + OS + runtime. Vous gérez uniquement vos applications. Ex: App Engine</div></div>
+      <div class="fiche-row"><div class="fiche-key">SaaS</div><div class="fiche-val">Application prête à l'emploi via navigateur. Fournisseur gère tout. Ex: Gmail, Office 365</div></div>
+      <div class="fiche-row"><div class="fiche-key">FaaS</div><div class="fiche-val">Exécution de fonctions sans gérer de serveur. Ex: AWS Lambda</div></div>
+      <div class="fiche-row"><div class="fiche-key">XaaS</div><div class="fiche-val">Everything as a Service – désigne tous les modèles Cloud "en tant que service"</div></div>
+      <div class="fiche-row"><div class="fiche-key">OpenStack</div><div class="fiche-val">Plateforme open-source pour créer un cloud privé (équivalent libre d'AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Nova</div><div class="fiche-val">Module OpenStack de gestion des VMs (≈ EC2 chez AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Neutron</div><div class="fiche-val">Module OpenStack de gestion des réseaux (≈ VPC chez AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Keystone</div><div class="fiche-val">Module OpenStack d'authentification/autorisation (≈ IAM chez AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Glance</div><div class="fiche-val">Module OpenStack de gestion des images VM (≈ AMI chez AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Cinder</div><div class="fiche-val">Module OpenStack de stockage bloc (≈ EBS chez AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Swift</div><div class="fiche-val">Module OpenStack de stockage objet (≈ S3 chez AWS)</div></div>
+      <div class="fiche-row"><div class="fiche-key">Horizon</div><div class="fiche-val">Module OpenStack – interface graphique web (≈ AWS Console)</div></div>
+      <div class="fiche-row"><div class="fiche-key">DevStack</div><div class="fiche-val">Méthode d'installation facile d'OpenStack, pour les TP</div></div>
+      <div class="fiche-row"><div class="fiche-key">Cloud Hybride</div><div class="fiche-val">Combinaison Cloud Public + Cloud Privé</div></div>
+      <div class="fiche-row"><div class="fiche-key">VDI</div><div class="fiche-val">Virtual Desktop Infrastructure – postes de travail virtualisés sur un serveur</div></div>
+      <div class="fiche-row"><div class="fiche-key">NIST</div><div class="fiche-val">National Institute of Standards and Technology – organisme qui définit le Cloud Computing</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon icon-orange">🎯</div>Points Clés à Retenir pour l'Examen</div>
+    <ul class="bullet-list">
+      <li>Avant virtualisation : 15% d'utilisation des serveurs. Après : 30%+</li>
+      <li>Les 4 objectifs de la virtualisation : ↑ ressources, ↓ coûts, ↑ flexibilité, ↓ temps d'arrêt</li>
+      <li>VM = 4 ressources virtuelles : CPU, RAM, carte réseau, disque</li>
+      <li>5 types de virtualisation : serveurs, stockage, applications, postes de travail, réseaux</li>
+      <li>3 caractéristiques cloud NIST : mutualisation, accessibilité réseau, élasticité</li>
+      <li>3 modèles officiels NIST : IaaS &gt; PaaS &gt; SaaS (du plus libre au plus géré)</li>
+      <li>4 modèles de déploiement : Public, Privé, Hybride, Communautaire</li>
+      <li>OpenStack = 7 modules : Nova, Cinder, Swift, Neutron, Glance, Keystone, Horizon</li>
+      <li>AWS EC2 = Nova | S3 = Swift | VPC = Neutron | EBS = Cinder | IAM = Keystone</li>
+      <li>DevStack = méthode simple pour TP/tests OpenStack</li>
+      <li>Cloud v1.0=IaaS | v2.0=PaaS/Serverless | v3.0=IA/Edge/Multi-cloud</li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ====== TAB NAVIGATION ======
+function showTab(id) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(revealCards, 50);
+}
+
+// ====== CARD REVEAL ANIMATION ======
+function revealCards() {
+  const cards = document.querySelectorAll('.section-panel.active .card');
+  cards.forEach((c, i) => {
+    setTimeout(() => c.classList.add('visible'), i * 60);
+  });
+}
+setTimeout(revealCards, 100);
+
+// ====== QUIZ DATA ======
+const questions = [
+  { q: "Quel est le taux moyen d'utilisation des serveurs AVANT virtualisation ?", opts: ["5%","15%","50%","80%"], ans: 1, exp: "En moyenne, seulement 15% des capacités d'un serveur physique sont utilisées sans virtualisation." },
+  { q: "Combien d'objectifs principaux la virtualisation a-t-elle ?", opts: ["2","3","4","5"], ans: 2, exp: "4 objectifs : ↑ ressources, ↓ coûts, ↑ flexibilité commerciale, ↓ temps d'arrêt." },
+  { q: "Quelles sont les 4 ressources d'une Machine Virtuelle ?", opts: ["CPU, RAM, GPU, Disque","CPU, RAM, Carte réseau, Disque","CPU, RAM, Modem, Disque","GPU, RAM, Carte réseau, SSD"], ans: 1, exp: "Une VM possède un CPU virtuel, une RAM virtuelle, une carte réseau virtuelle et un disque virtuel." },
+  { q: "Qu'est-ce que le 'système invité' ?", opts: ["La machine physique hôte","L'OS installé sur la machine physique","L'OS installé dans la machine virtuelle","L'hyperviseur"], ans: 2, exp: "Système invité = OS installé dans la machine virtuelle (par opposition au système hôte)." },
+  { q: "La virtualisation des applications permet de :", opts: ["Accélérer le CPU physique","Exécuter une app dans un environnement isolé sans conflits d'installation","Créer des réseaux virtuels","Partager des disques durs"], ans: 1, exp: "La virtualisation d'applications encapsule l'app + son environnement dans un package virtuel isolé." },
+  { q: "Selon le NIST, le Cloud Computing est un accès :", opts: ["Uniquement par câble Ethernet à des ressources privées","Via réseau, à la demande et en libre-service, à des ressources partagées configurables","Via satellite à des serveurs dédiés","Sur site à des ressources non partagées"], ans: 1, exp: "Définition NIST : accès réseau, à la demande, libre-service, ressources partagées configurables." },
+  { q: "Quelles sont les 3 caractéristiques clés du Cloud selon le cours ?", opts: ["Sécurité, rapidité, coût","Mutualisation, accessibilité réseau, élasticité","Virtualisation, stockage, calcul","Public, privé, hybride"], ans: 1, exp: "Les 3 caractéristiques : mutualisation des ressources, accessibilité réseau, et élasticité (à la demande)." },
+  { q: "Dans le modèle IaaS, qu'est-ce que l'utilisateur gère ?", opts: ["Uniquement les données","Le matériel physique","OS, données, applications, middleware","Rien du tout"], ans: 2, exp: "En IaaS, l'utilisateur gère l'OS, les données, les applications, le middleware et les runtimes." },
+  { q: "Dans le modèle PaaS, qu'est-ce que le fournisseur gère en plus par rapport à IaaS ?", opts: ["Rien de plus","Le réseau seulement","L'OS et les environnements d'exécution","Les applications utilisateur"], ans: 2, exp: "Le PaaS est comme l'IaaS mais le fournisseur fournit également l'OS et les runtimes." },
+  { q: "Gmail est un exemple de quel modèle de service Cloud ?", opts: ["IaaS","PaaS","SaaS","DaaS"], ans: 2, exp: "Gmail est une application accessible via navigateur → c'est du SaaS (Software as a Service)." },
+  { q: "AWS Lambda est un exemple de :", opts: ["IaaS","PaaS","SaaS","FaaS (Function as a Service)"], ans: 3, exp: "AWS Lambda permet d'exécuter des fonctions sans gérer de serveur → FaaS (Serverless)." },
+  { q: "Quel modèle de déploiement Cloud combine Public + Privé ?", opts: ["Cloud Communautaire","Cloud Hybride","Cloud Personnel","Cloud Distribué"], ans: 1, exp: "Le Cloud Hybride combine un cloud public (ex: AWS) et un cloud privé (ex: OpenStack)." },
+  { q: "OpenStack est principalement utilisé pour créer :", opts: ["Un cloud public","Un cloud privé","Un cloud communautaire","Un réseau social"], ans: 1, exp: "OpenStack est une plateforme open-source pour créer un cloud privé (équivalent libre d'AWS)." },
+  { q: "Dans OpenStack, quel module gère les machines virtuelles ?", opts: ["Glance","Swift","Nova","Cinder"], ans: 2, exp: "Nova est le service Compute d'OpenStack : il crée, gère et exécute les VMs." },
+  { q: "Dans OpenStack, quel module est l'équivalent de S3 (stockage objet) ?", opts: ["Cinder","Neutron","Swift","Glance"], ans: 2, exp: "Swift est le service de stockage objet d'OpenStack, équivalent à Amazon S3." },
+  { q: "Dans OpenStack, quel module gère l'authentification et les utilisateurs ?", opts: ["Horizon","Nova","Keystone","Neutron"], ans: 2, exp: "Keystone est le service Identity d'OpenStack, équivalent à IAM chez AWS." },
+  { q: "Horizon dans OpenStack c'est :", opts: ["Le service réseau","Le service de stockage","L'interface graphique web (dashboard)","Le service de calcul"], ans: 2, exp: "Horizon est le dashboard web d'OpenStack, permettant de gérer le cloud via navigateur." },
+  { q: "Quelle méthode d'installation OpenStack est recommandée pour les TP ?", opts: ["OpenStack-Ansible","Installation manuelle","PackStack","DevStack"], ans: 3, exp: "DevStack est la méthode la plus facile, recommandée pour les tests et TP." },
+  { q: "La commande pour lister les VMs dans OpenStack CLI est :", opts: ["openstack vm list","openstack server list","openstack instance list","nova --list"], ans: 1, exp: "La commande correcte est 'openstack server list' pour lister toutes les instances." },
+  { q: "Quel module OpenStack correspond à AWS VPC (réseaux) ?", opts: ["Nova","Cinder","Swift","Neutron"], ans: 3, exp: "Neutron est le service Networking d'OpenStack, équivalent à VPC chez AWS." },
+  { q: "Quel service AWS distribue le trafic entre plusieurs serveurs EC2 ?", opts: ["CloudWatch","IAM","ELB (Elastic Load Balancer)","RDS"], ans: 2, exp: "ELB (Elastic Load Balancer) distribue le trafic réseau entre plusieurs instances EC2." },
+  { q: "Quel service AWS est utilisé pour le monitoring et la surveillance ?", opts: ["IAM","CloudWatch","VPC","S3"], ans: 1, exp: "CloudWatch est le service de surveillance (monitoring) des performances dans AWS." },
+  { q: "Le Cloud v3.0 se caractérise principalement par :", opts: ["Infrastructure de base et IaaS","PaaS et Serverless","Edge computing, IA/ML et Multi-cloud","Virtualisation simple"], ans: 2, exp: "Cloud v3.0 = Edge computing, IA/ML, Multi-cloud, 5G, hybridation avancée." },
+  { q: "Quelle est la principale différence entre AWS et OpenStack ?", opts: ["AWS est open-source, OpenStack non","AWS est un cloud public payant, OpenStack est un cloud privé open-source","AWS est plus complexe à installer","OpenStack est plus sécurisé"], ans: 1, exp: "AWS = cloud public payant à l'usage. OpenStack = cloud privé open-source (le matériel coûte, le logiciel est gratuit)." },
+  { q: "La virtualisation des réseaux permet de :", opts: ["Accélérer les CPU","Créer des réseaux logiques depuis le matériel réseau physique","Gérer les mots de passe","Sauvegarder les données"], ans: 1, exp: "La virtualisation réseau abstrait le matériel réseau sous forme logicielle, permettant de créer des réseaux virtuels." },
+  { q: "Dans AWS, EC2 correspond à quel module OpenStack ?", opts: ["Glance","Neutron","Nova","Keystone"], ans: 2, exp: "EC2 (Elastic Compute Cloud) est l'équivalent de Nova dans OpenStack — tous deux gèrent les VMs." },
+  { q: "La commande 'aws configure' permet de :", opts: ["Créer une VM","Configurer les identifiants d'accès AWS CLI","Lancer un déploiement","Installer AWS"], ans: 1, exp: "aws configure permet de saisir l'Access Key ID, Secret Key, région et format pour configurer la CLI." },
+  { q: "Quel est le principal inconvénient du Cloud ?", opts: ["Le cloud est gratuit","Dépendance à Internet et risques de sécurité","Il est trop lent","Il ne supporte pas Linux"], ans: 1, exp: "Principaux inconvénients : dépendance à Internet, risques de sécurité des données, coûts cachés." },
+  { q: "Dans le Cloud v2.0, quelle technologie a été introduite ?", opts: ["IaaS de base seulement","PaaS, conteneurs et fonctions serverless","Edge computing et IA","Aucune, c'est la même chose"], ans: 1, exp: "Cloud v2.0 introduit PaaS, conteneurs, bases de données managées et Serverless (ex: Lambda)." },
+  { q: "Quel module OpenStack gère les images des VMs (Ubuntu, Windows...) ?", opts: ["Nova","Cinder","Neutron","Glance"], ans: 3, exp: "Glance est le service Image d'OpenStack : il stocke, partage et gère les images des machines virtuelles." },
+];
+
+// ====== BUILD QUIZ ======
+let score = 0;
+let answered = 0;
+
+function buildQuiz() {
+  const container = document.getElementById('quizContainer');
+  document.getElementById('scoreTotal').textContent = questions.length;
+  container.innerHTML = questions.map((q, qi) => `
+    <div class="quiz-q" id="qq${qi}">
+      <div class="q-num">Q ${String(qi+1).padStart(2,'0')} / ${questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((opt, oi) => `
+        <div class="quiz-option" onclick="answer(${qi}, ${oi})">
+          <div class="q-dot">${String.fromCharCode(65+oi)}</div>
+          <span>${opt}</span>
+        </div>
+      `).join('')}
+      <div class="quiz-feedback" id="qfb${qi}"></div>
+    </div>
+  `).join('');
+}
+
+function answer(qi, oi) {
+  const q = questions[qi];
+  const el = document.getElementById('qq' + qi);
+  const fb = document.getElementById('qfb' + qi);
+  if (el.dataset.done) return;
+  el.dataset.done = 1;
+  answered++;
+
+  const opts = el.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  opts[q.ans].classList.add('reveal-correct');
+
+  if (oi === q.ans) {
+    opts[oi].classList.add('correct');
+    fb.className = 'quiz-feedback ok show';
+    fb.textContent = '✓ Correct ! ' + q.exp;
+    score++;
+  } else {
+    opts[oi].classList.add('wrong');
+    fb.className = 'quiz-feedback ko show';
+    fb.textContent = '✗ Incorrect. ' + q.exp;
+  }
+
+  document.getElementById('scoreNum').textContent = score;
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = Math.round((answered / questions.length) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answered} / ${questions.length} questions répondues`;
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
